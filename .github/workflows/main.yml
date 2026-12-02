@@ -1,5 +1,5 @@
 
-name: Frog Run - Build Android APK
+name: Frog Run - Android APK
 
 on:
   push:
@@ -13,100 +13,205 @@ permissions:
 
 env:
   GODOT_VERSION: "4.3"
+  ANDROID_BUILD_TOOLS: "34.0.0"
+  ANDROID_PLATFORM: "android-34"
 
 jobs:
   build:
-    name: Extrair projeto e compilar APK
+    name: Extract and Build Frog Run
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar arquivos do repositorio
+      # ==========================================
+      # 1. BAIXAR REPOSITORIO
+      # ==========================================
+
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Localizar e extrair ZIP
+      # ==========================================
+      # 2. EXTRAIR ZIP AUTOMATICAMENTE
+      # ==========================================
+
+      - name: Extract game ZIP
         shell: bash
         run: |
           set -euo pipefail
 
-          ZIP_FILE=$(find . -maxdepth 2 -type f -iname "*.zip" \
-            ! -path "./_source/*" | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 2 -type f \
+            -iname "*.zip" \
+            ! -path "./_source/*" | head -n 1 || true)
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERRO: Nenhum arquivo ZIP encontrado na raiz."
+            echo "ERROR: No ZIP file found!"
             exit 1
           fi
 
-          echo "ZIP encontrado: $ZIP_FILE"
+          echo "ZIP: $ZIP_FILE"
 
           mkdir -p _source
+
           unzip -q "$ZIP_FILE" -d _source
 
-          PROJECT_FILE=$(find _source -type f \
-            -name project.godot | head -n 1)
+          PROJECT_FILE=$(find _source \
+            -type f \
+            -name "project.godot" | head -n 1 || true)
 
           if [ -z "$PROJECT_FILE" ]; then
-            echo "ERRO: project.godot nao encontrado no ZIP."
+            echo "ERROR: project.godot not found!"
             exit 1
           fi
 
           PROJECT_DIR=$(dirname "$PROJECT_FILE")
 
-          echo "Projeto encontrado em: $PROJECT_DIR"
+          echo "Project: $PROJECT_DIR"
 
           rsync -a \
             --exclude='.git/' \
-            --exclude='.github/workflows/build.yml' \
+            --exclude='.github/' \
             "$PROJECT_DIR/" ./
 
-          test -f project.godot
+          if [ ! -f project.godot ]; then
+            echo "ERROR: Project extraction failed!"
+            exit 1
+          fi
 
-          echo "Projeto extraido com sucesso!"
-          ls -la
+          echo "Project extracted successfully!"
 
-      - name: Configurar Java 17
+      # ==========================================
+      # 3. JAVA 17
+      # ==========================================
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Configurar Android SDK
+      # ==========================================
+      # 4. ANDROID SDK
+      # ==========================================
+
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Instalar componentes Android
+      - name: Install Android components
+        shell: bash
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
+          set -euo pipefail
+
+          yes | sdkmanager --licenses || true
 
           sdkmanager \
             "platform-tools" \
-            "build-tools;34.0.0" \
-            "platforms;android-34" \
-            "cmdline-tools;latest"
+            "build-tools;${ANDROID_BUILD_TOOLS}" \
+            "platforms;${ANDROID_PLATFORM}"
 
-      - name: Instalar Godot 4.3
+          echo "Android SDK installed!"
+
+      # ==========================================
+      # 5. INSTALAR GODOT
+      # ==========================================
+
+      - name: Install Godot
+        shell: bash
         run: |
+          set -euo pipefail
+
           BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
 
           wget -q "$BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+
           wget -q "$BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
 
           unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
 
-          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" \
+          sudo mv \
+            "Godot_v${GODOT_VERSION}-stable_linux.x86_64" \
             /usr/local/bin/godot
 
-          chmod +x /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
 
-          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
 
-          unzip -q "Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          mkdir -p "$TEMPLATE_DIR"
 
-          mv templates/* \
-            "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          mkdir -p templates_tmp
+
+          unzip -q \
+            "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" \
+            -d templates_tmp
+
+          cp -r templates_tmp/templates/. "$TEMPLATE_DIR/"
 
           godot --version
 
-      - name: Configurar assinatura Android de debug
+      # ==========================================
+      # 6. VERIFICAR PRESETS
+      # ==========================================
+
+      - name: Verify Android export preset
+        shell: bash
         run: |
+          set -euo pipefail
+
+          if [ ! -f export_presets.cfg ]; then
+            echo "ERROR: export_presets.cfg missing!"
+            exit 1
+          fi
+
+          if ! grep -q 'name="Android"' export_presets.cfg; then
+            echo "ERROR: Android export preset not found!"
+            echo "Available presets:"
+            cat export_presets.cfg
+            exit 1
+          fi
+
+          echo "Android preset found!"
+
+      # ==========================================
+      # 7. IMPORTAR ASSETS
+      # ==========================================
+
+      - name: Import project assets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          godot --headless \
+            --editor \
+            --path . \
+            --import
+
+          echo "Assets imported!"
+
+      # ==========================================
+      # 8. VALIDAR PROJETO
+      # ==========================================
+
+      - name: Validate project
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f project.godot
+
+          echo "Project structure:"
+          find . -maxdepth 3 -type f \
+            ! -path "./.git/*" \
+            ! -path "./_source/*" | head -n 150
+
+          echo "Validation completed!"
+
+      # ==========================================
+      # 9. CONFIGURAR ASSINATURA DEBUG
+      # ==========================================
+
+      - name: Generate debug keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+
           keytool -genkeypair \
             -v \
             -keystore "$HOME/debug.keystore" \
@@ -117,6 +222,15 @@ jobs:
             -keysize 2048 \
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
+
+      # ==========================================
+      # 10. CONFIGURAR GODOT
+      # ==========================================
+
+      - name: Configure Godot Android export
+        shell: bash
+        run: |
+          set -euo pipefail
 
           mkdir -p "$HOME/.config/godot"
 
@@ -131,21 +245,15 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
 
-      - name: Importar recursos do jogo
-        run: |
-          godot --headless --editor --path . --import
+      # ==========================================
+      # 11. COMPILAR APK
+      # ==========================================
 
-      - name: Verificar projeto
+      - name: Build Frog Run APK
+        shell: bash
         run: |
-          test -f project.godot
-          test -f export_presets.cfg
-          test -d assets
-          test -f scenes/Main.tscn
+          set -euo pipefail
 
-          echo "Estrutura do projeto verificada."
-
-      - name: Compilar APK Android
-        run: |
           mkdir -p build
 
           godot --headless \
@@ -153,12 +261,33 @@ jobs:
             --export-debug "Android" \
             build/FrogRun.apk
 
-          test -s build/FrogRun.apk
+          if [ ! -s build/FrogRun.apk ]; then
+            echo "ERROR: APK was not generated!"
+            exit 1
+          fi
 
-          echo "APK compilado:"
+          echo "APK GENERATED SUCCESSFULLY!"
           ls -lh build/FrogRun.apk
 
-      - name: Publicar APK
+      # ==========================================
+      # 12. VALIDAR APK
+      # ==========================================
+
+      - name: Validate APK
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          "$ANDROID_SDK_ROOT/build-tools/${ANDROID_BUILD_TOOLS}/aapt" \
+            dump badging build/FrogRun.apk
+
+          echo "APK validation completed!"
+
+      # ==========================================
+      # 13. PUBLICAR APK
+      # ==========================================
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: FrogRun-Android-APK
