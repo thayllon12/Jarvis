@@ -1,64 +1,49 @@
-name: Build APK
+name: Build DevAI APK
 
 on:
   push:
-    paths:
-      - "stick-dominion*.zip"
-      - ".github/workflows/build.yml"
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Extrair projeto do ZIP
+      - name: Descompactar o ZIP
         run: |
-          ZIP=$(ls stick-dominion*.zip 2>/dev/null | sort -V | tail -n1)
-          if [ -z "$ZIP" ]; then
-            echo "Nenhum stick-dominion*.zip encontrado na raiz do repositório"
-            exit 1
-          fi
-          rm -rf project
-          mkdir project
-          unzip -q "$ZIP" -d project
-          SETTINGS=$(find project -name settings.gradle.kts | head -n1)
-          if [ -z "$SETTINGS" ]; then
-            echo "settings.gradle.kts não encontrado dentro do ZIP"
-            exit 1
-          fi
-          echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
+          mkdir -p project
+          unzip -o DevAI-Android.zip -d project
+          ls -la project
 
-      - uses: actions/setup-java@v4
+      - name: Instalar JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - name: Instalar componentes do Android SDK
-        run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+      - name: Instalar Android SDK
+        uses: android-actions/setup-android@v3
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
-
-      - name: Gerar Gradle Wrapper
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: gradle wrapper --gradle-version 8.9
+          gradle-version: '8.10.2'
 
       - name: Compilar APK debug
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx3g
+        working-directory: project
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DEVAI_BACKEND_URL: ${{ secrets.DEVAI_BACKEND_URL }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+        run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Verificar APK
-        run: test -f "$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-
-      - uses: actions/upload-artifact@v4
+      - name: Enviar APK
+        uses: actions/upload-artifact@v4
         with:
-          name: stick-dominion-debug
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          name: DevAI-debug-apk
+          path: project/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
