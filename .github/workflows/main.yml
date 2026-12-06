@@ -1,52 +1,61 @@
-name: Build DevAI APK
+name: Build APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
-      - name: Checkout
+      - name: Baixar repositório
         uses: actions/checkout@v4
 
-      - name: Descompactar o ZIP
+      - name: Descompactar projeto
         run: |
-          mkdir -p project
-          unzip -o DevAI-Android.zip -d project
-          ls -la project
+          if [ ! -f ai-ambiente.zip ]; then
+            echo "ERRO: ai-ambiente.zip não está na raiz do repositório"
+            exit 1
+          fi
+          unzip -o -q ai-ambiente.zip
+          test -f ai-ambiente/settings.gradle.kts || { echo "ERRO: pasta ai-ambiente não encontrada"; exit 1; }
+          ls -la ai-ambiente
 
-      - name: Instalar JDK 17
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
-      - name: Aceitar licenças do Android SDK
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Aceitar licenças e instalar componentes do SDK
         run: |
-          set +o pipefail
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          (yes || true) | sdkmanager --licenses > /dev/null
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Instalar Gradle
+      - name: Configurar Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: 8.7
+
+      - name: Copiar HTML para os assets do app
+        working-directory: ai-ambiente
+        run: |
+          mkdir -p app/src/main/assets
+          cp web/index.html app/src/main/assets/index.html
 
       - name: Compilar APK debug
-        working-directory: project
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          DEVAI_BACKEND_URL: ${{ secrets.DEVAI_BACKEND_URL }}
-          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-        run: gradle assembleDebug --no-daemon --stacktrace
+        working-directory: ai-ambiente
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Enviar APK
         uses: actions/upload-artifact@v4
         with:
-          name: DevAI-debug-apk
-          path: project/app/build/outputs/apk/debug/*.apk
+          name: ambiente-ia-apk
+          path: ai-ambiente/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
