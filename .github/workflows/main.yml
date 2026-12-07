@@ -1,54 +1,43 @@
-name: Build APK
+
+name: GraveWave Android Build
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - master
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Compile Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 45
 
     steps:
-      - name: Baixar repositório
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Descompactar ambiente-nativo.zip na raiz
-        run: |
-          if [ -f ambiente-nativo.zip ]; then
-            unzip -o -q ambiente-nativo.zip
-          fi
-          test -f settings.gradle.kts || { echo "ERRO: settings.gradle.kts não encontrado na raiz"; exit 1; }
-          ls -la
-
-      - name: Configurar Java 17
+      - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - name: Instalar componentes do Android SDK e aceitar licenças
-        run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER=$(find "$ANDROID_HOME" -path "*cmdline-tools*" -name sdkmanager | head -n 1)
-          fi
-          echo "Usando: $SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Configurar Gradle 8.7
+      - name: Setup Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.7
+          gradle-version: '8.11.1'
 
-      - name: Compilar APK debug
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Build APK
+        run: gradle --no-daemon --stacktrace assembleDebug
 
-      - name: Enviar APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ambiente-ia-apk
+          name: GraveWave-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 14
