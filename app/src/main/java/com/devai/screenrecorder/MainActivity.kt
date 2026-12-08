@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 
 private val Ink = Color(0xFF08090F)
@@ -155,7 +156,7 @@ private fun RecorderScreen(
             }
 
             Spacer(Modifier.height(42.dp))
-            Text("CAPTURA DE TELA", color = Muted, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, letterSpacing = androidx.compose.ui.unit.sp(2))
+            Text("CAPTURA DE TELA", color = Muted, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Spacer(Modifier.height(8.dp))
             Text(
                 if (recording) "Você está gravando." else "Tudo pronto\npara capturar.",
@@ -163,7 +164,7 @@ private fun RecorderScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                lineHeight = androidx.compose.ui.unit.sp(34)
+                lineHeight = 34.sp
             )
             Spacer(Modifier.height(7.dp))
             Text(
@@ -204,7 +205,7 @@ private fun RecorderScreen(
                 color = if (recording) SoftRed else Color(0xFFD8DAE3),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = androidx.compose.ui.unit.sp(1.4)
+                letterSpacing = 1.4.sp
             )
 
             Spacer(Modifier.height(27.dp))
