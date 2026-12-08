@@ -38,6 +38,9 @@ class ScreenRecordService : Service() {
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_DATA = "projection_data"
         const val EXTRA_MIC = "include_mic"
+        const val EXTRA_SCALE = "scale"
+        const val EXTRA_BITRATE = "bitrate"
+        const val EXTRA_FPS = "fps"
         private const val CHANNEL_ID = "screen_recording"
         private const val NOTIFICATION_ID = 41
     }
@@ -48,12 +51,18 @@ class ScreenRecordService : Service() {
         when (intent?.action) {
             ACTION_STOP -> stopRecording()
             ACTION_START -> {
+                stopping = false
                 startForegroundCompat()
                 val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
                 val data = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(EXTRA_DATA, Intent::class.java)
                     else @Suppress("DEPRECATION") intent.getParcelableExtra(EXTRA_DATA)
                 if (data == null) { stopRecording(); return START_NOT_STICKY }
-                startRecording(resultCode, data, intent.getBooleanExtra(EXTRA_MIC, false))
+                startRecording(
+                    resultCode, data, intent.getBooleanExtra(EXTRA_MIC, false),
+                    intent.getIntExtra(EXTRA_SCALE, 100),
+                    intent.getIntExtra(EXTRA_BITRATE, 8_000_000),
+                    intent.getIntExtra(EXTRA_FPS, 30)
+                )
             }
         }
         return START_NOT_STICKY
@@ -69,7 +78,7 @@ class ScreenRecordService : Service() {
         else startForeground(NOTIFICATION_ID, notification)
     }
 
-    private fun startRecording(resultCode: Int, data: Intent, withMic: Boolean) {
+    private fun startRecording(resultCode: Int, data: Intent, withMic: Boolean, scale: Int, bitrate: Int, fps: Int) {
         try {
             val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             projection = manager.getMediaProjection(resultCode, data)
@@ -80,8 +89,9 @@ class ScreenRecordService : Service() {
             val metrics = DisplayMetrics()
             @Suppress("DEPRECATION")
             (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
-            val width = metrics.widthPixels - metrics.widthPixels % 2
-            val height = metrics.heightPixels - metrics.heightPixels % 2
+            val safeScale = scale.coerceIn(50, 100)
+            val width = ((metrics.widthPixels * safeScale / 100) / 2) * 2
+            val height = ((metrics.heightPixels * safeScale / 100) / 2) * 2
             val name = "DEV_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.mp4"
             val values = ContentValues().apply {
                 put(MediaStore.Video.Media.DISPLAY_NAME, name)
@@ -97,8 +107,8 @@ class ScreenRecordService : Service() {
             mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             mediaRecorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
             mediaRecorder.setVideoSize(width, height)
-            mediaRecorder.setVideoFrameRate(30)
-            mediaRecorder.setVideoEncodingBitRate(8_000_000)
+            mediaRecorder.setVideoFrameRate(fps.coerceIn(24, 60))
+            mediaRecorder.setVideoEncodingBitRate(bitrate.coerceIn(4_000_000, 12_000_000))
             if (withMic) {
                 mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
                 mediaRecorder.setAudioEncodingBitRate(128_000)
@@ -127,7 +137,7 @@ class ScreenRecordService : Service() {
         recorder = null
         virtualDisplay = null
         outputDescriptor = null
-        if (outputUri != null && recorder == null) {
+        if (outputUri != null) {
             try {
                 val values = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
                 if (Build.VERSION.SDK_INT >= 29) contentResolver.update(outputUri!!, values, null, null)
