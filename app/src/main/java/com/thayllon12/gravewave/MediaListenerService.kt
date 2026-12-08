@@ -1,38 +1,19 @@
 package com.thayllon12.gravewave
 
-import android.content.ComponentName
-import android.content.Intent
-import android.media.session.MediaSessionManager
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.media.session.MediaSessionManager
+import android.content.Context
+import android.content.ComponentName
 
-class MediaListenerService : NotificationListenerService() {
-    private var manager: MediaSessionManager? = null
-    private val listener = MediaSessionManager.OnActiveSessionsChangedListener { announce() }
-
-    override fun onListenerConnected() {
-        super.onListenerConnected()
-        manager = getSystemService(MediaSessionManager::class.java)
-        try {
-            manager?.addOnActiveSessionsChangedListener(listener, ComponentName(this, MediaListenerService::class.java))
-        } catch (_: Exception) {}
-        announce()
-    }
-
-    override fun onNotificationPosted(sbn: StatusBarNotification?) { announce() }
-    override fun onNotificationRemoved(sbn: StatusBarNotification?) { announce() }
-
-    private fun announce() {
-        sendBroadcast(Intent(ACTION_MEDIA_CHANGED).setPackage(packageName))
-    }
-
-    override fun onDestroy() {
-        try { manager?.removeOnActiveSessionsChangedListener(listener) } catch (_: Exception) {}
-        manager = null
-        super.onDestroy()
-    }
-
-    companion object {
-        const val ACTION_MEDIA_CHANGED = "com.thayllon12.gravewave.MEDIA_CHANGED"
-    }
+class MediaListenerService:NotificationListenerService(){
+ override fun onListenerConnected(){super.onListenerConnected();refresh()}
+ override fun onNotificationPosted(sbn:StatusBarNotification?){refresh()}
+ override fun onNotificationRemoved(sbn:StatusBarNotification?){refresh()}
+ private fun refresh(){
+  try{
+   val manager=getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
+   manager.getActiveSessions(ComponentName(this,MediaListenerService::class.java))
+  }catch(_:SecurityException){}catch(_:Exception){}
+ }
 }

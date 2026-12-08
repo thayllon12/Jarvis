@@ -1,29 +1,18 @@
 # GraveWave
 
-GraveWave é um equalizador Android nativo com interface escura, controles de bandas e perfis rápidos de áudio.
+Native Android audio-effects control panel built with Kotlin and Jetpack Compose.
 
-## Recursos
+## Features
+- 10-band equalizer UI and Phonk, Funk, Trap, Hip-Hop, Rock and Flat presets.
+- Bass Boost and Virtualizer controls.
+- Dark neon interface with an animated spectrum.
+- Shortcut to Android notification-listener settings for media-session access.
+- GitHub Actions workflow that builds and uploads a debug APK.
 
-- Interface nativa Android com tema escuro.
-- Controles de equalização por banda.
-- Perfis Flat, Bass, Vocal e Treble.
-- Controle para ativar e desativar o efeito.
-- Tentativa de conexão ao efeito de equalização do mix de saída do Android.
+## Compatibility
+Uses Android's platform Equalizer, BassBoost and Virtualizer APIs on audio session 0. Vendors may restrict global effects; some devices only permit effects attached to a playback session. This app does not bypass Android security and cannot guarantee processing of every app, including Spotify.
 
-## Compilar
+## Build
+`gradle assembleDebug`
 
-Requer JDK 17, Android SDK 35 e Gradle 8.9.
-
-```bash
-gradle assembleDebug
-```
-
-O APK de depuração é gerado em `app/build/outputs/apk/debug/app-debug.apk`.
-
-## GitHub Actions
-
-O workflow **Build GraveWave APK** compila o app automaticamente em cada push para `main`. O APK fica disponível nos artefatos da execução.
-
-## Compatibilidade de áudio
-
-O acesso ao equalizador global depende do suporte do Android e do fabricante. Alguns dispositivos bloqueiam efeitos anexados ao mix global; nesses aparelhos, o app informa que o efeito não está disponível.
+APK: `app/build/outputs/apk/debug/app-debug.apk`. Download the artifact from a successful **Android Debug APK** workflow run.
