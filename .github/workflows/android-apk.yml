@@ -17,10 +17,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Restore persistent Android signing identity
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: dev-screen-recorder-signing-v1
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build optimized APK
+      - name: Build full release APK
         run: gradle assembleRelease
       - uses: actions/upload-artifact@v4
         with:
