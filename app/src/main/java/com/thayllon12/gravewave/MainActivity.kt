@@ -19,7 +19,7 @@ class MainActivity : Activity() {
     private var equalizer: Equalizer? = null
     private var enabled = true
     private val accent = Color.rgb(185, 243, 107)
-    private val background = Color.rgb(9, 11, 13)
+    private val bgColor = Color.rgb(9, 11, 13)
     private val panel = Color.rgb(19, 23, 26)
     private val muted = Color.rgb(139, 149, 153)
     private val bandRows = mutableListOf<SeekBar>()
@@ -28,8 +28,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = background
-        window.navigationBarColor = background
+        window.statusBarColor = bgColor
+        window.navigationBarColor = bgColor
         buildInterface()
         connectEqualizer()
     }
@@ -38,7 +38,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(24), dp(22), dp(18))
-            setBackgroundColor(background)
+            setBackgroundColor(bgColor)
         }
 
         val header = LinearLayout(this).apply {
@@ -57,7 +57,7 @@ class MainActivity : Activity() {
             text = "ON"
             textSize = 11f
             isAllCaps = false
-            setTextColor(background)
+            setTextColor(bgColor)
             background = rounded(accent, 100)
             setPadding(dp(18), 0, dp(18), 0)
             setOnClickListener { togglePower() }
@@ -256,7 +256,7 @@ class MainActivity : Activity() {
         try {
             eq.enabled = enabled
             powerButton.text = if (enabled) "ON" else "OFF"
-            powerButton.setTextColor(if (enabled) background else Color.WHITE)
+            powerButton.setTextColor(if (enabled) bgColor else Color.WHITE)
             powerButton.background = rounded(if (enabled) accent else Color.rgb(58, 65, 68), 100)
             stateLabel.text = if (enabled) "MOTOR DE ÁUDIO ATIVO" else "EQUALIZADOR DESATIVADO"
             stateLabel.setTextColor(if (enabled) accent else muted)
