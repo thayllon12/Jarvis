@@ -7,7 +7,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.MediaMetadata
-import android.media.MediaSessionManager
+import android.media.session.MediaSessionManager
 import android.media.audiofx.Equalizer
 import android.media.session.PlaybackState
 import android.os.Bundle
