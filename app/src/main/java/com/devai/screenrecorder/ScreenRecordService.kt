@@ -30,6 +30,7 @@ class ScreenRecordService : Service() {
     private var virtualDisplay: VirtualDisplay? = null
     private var outputUri: Uri? = null
     private var outputDescriptor: android.os.ParcelFileDescriptor? = null
+    private var stopping = false
 
     companion object {
         const val ACTION_START = "com.devai.screenrecorder.START"
@@ -51,7 +52,7 @@ class ScreenRecordService : Service() {
                 val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
                 val data = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(EXTRA_DATA, Intent::class.java)
                     else @Suppress("DEPRECATION") intent.getParcelableExtra(EXTRA_DATA)
-                if (data == null) { stopSelf(); return START_NOT_STICKY }
+                if (data == null) { stopRecording(); return START_NOT_STICKY }
                 startRecording(resultCode, data, intent.getBooleanExtra(EXTRA_MIC, false))
             }
         }
@@ -72,6 +73,10 @@ class ScreenRecordService : Service() {
         try {
             val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             projection = manager.getMediaProjection(resultCode, data)
+            projection?.registerCallback(object : MediaProjection.Callback() {
+                override fun onStop() { stopRecording() }
+            }, null)
+
             val metrics = DisplayMetrics()
             @Suppress("DEPRECATION")
             (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
@@ -110,15 +115,24 @@ class ScreenRecordService : Service() {
     }
 
     private fun stopRecording() {
+        if (stopping) return
+        stopping = true
         try { recorder?.stop() } catch (error: Exception) { Log.w("DevScreenRecorder", "Recorder stop", error) }
         try { virtualDisplay?.release() } catch (_: Exception) {}
         try { recorder?.reset(); recorder?.release() } catch (_: Exception) {}
-        try { projection?.stop() } catch (_: Exception) {}
+        val activeProjection = projection
+        projection = null
+        try { activeProjection?.stop() } catch (_: Exception) {}
         try { outputDescriptor?.close() } catch (_: Exception) {}
         recorder = null
         virtualDisplay = null
-        projection = null
         outputDescriptor = null
+        if (outputUri != null && recorder == null) {
+            try {
+                val values = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
+                if (Build.VERSION.SDK_INT >= 29) contentResolver.update(outputUri!!, values, null, null)
+            } catch (_: Exception) {}
+        }
         outputUri = null
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
