@@ -210,8 +210,8 @@ class MainActivity : Activity() {
         val eq = equalizer ?: return
         val range = eq.bandLevelRange
         bandRows.forEachIndexed { index, seek ->
-            if (index < eq.numberOfBands) {
-                val level = eq.get bandLevelSafe(index)
+            if (index < eq.numberOfBands.toInt()) {
+                val level = eq.getBandLevel(index.toShort()).toInt()
                 val progress = (((level - range[0]) * 100f) / (range[1] - range[0])).roundToInt()
                 seek.progress = progress.coerceIn(0, 100)
             }
@@ -239,7 +239,7 @@ class MainActivity : Activity() {
             else -> listOf(0, 0, 0, 0, 0)
         }
         val range = eq.bandLevelRange
-        for (i in 0 until eq.numberOfBands) {
+        for (i in 0 until eq.numberOfBands.toInt()) {
             val value = values.getOrElse(i) { 0 }.coerceIn(range[0].toInt(), range[1].toInt())
             try {
                 eq.setBandLevel(i.toShort(), value.toShort())
