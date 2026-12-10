@@ -38,3 +38,5 @@ The Android build is automated with GitHub Actions. Open the **Dev3D Android APK
 
 
 The Android APK workflow now installs the required SDK packages directly in its setup step.
+
+Android build workflow uses the current SDK setup action and installs the pinned NDK/toolchain packages.
