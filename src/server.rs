@@ -1,4 +1,4 @@
-use axum::{Json, Router, extract::DefaultBodyLimit, http::StatusCode, response::IntoResponse, routing::{get, post}};
+use axum::{Json, Router, extract::DefaultBodyLimit, http::StatusCode, response::{IntoResponse, Response}, routing::{get, post}};
 use serde::{Deserialize, Serialize};
 use std::env;
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
@@ -29,14 +29,16 @@ async fn providers() -> Json<ProviderStatus> {
     })
 }
 
-async fn generate_text(Json(req): Json<TextRequest>) -> Result<impl IntoResponse, (StatusCode, Json<ApiError>)> {
+async fn generate_text(Json(req): Json<TextRequest>) -> Response {
     let prompt = req.prompt.trim();
     if prompt.len() < 3 || prompt.len() > 2000 {
-        return Err((StatusCode::BAD_REQUEST, Json(ApiError { error: "Prompt deve ter entre 3 e 2000 caracteres.".into() })));
+        return (StatusCode::BAD_REQUEST, Json(ApiError {
+            error: "Prompt deve ter entre 3 e 2000 caracteres.".into(),
+        })).into_response();
     }
-    Err((StatusCode::NOT_IMPLEMENTED, Json(ApiError {
+    (StatusCode::NOT_IMPLEMENTED, Json(ApiError {
         error: "Geração 3D indisponível: falta configurar e implementar um adaptador real.".into(),
-    })))
+    })).into_response()
 }
 
 #[tokio::main]
