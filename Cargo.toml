@@ -74,4 +74,3 @@ uuid = { version = "1.0", features = ["v4", "serde"] }
 package = "com.dev3d.ai"
 apk_name = "Dev3D-AI"
 build_targets = ["aarch64-linux-android"]
-assets = "assets"
