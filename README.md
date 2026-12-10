@@ -35,3 +35,6 @@ Segurança: chaves apenas no backend; IA deverá emitir operações estruturadas
 ## Android APK
 
 The Android build is automated with GitHub Actions. Open the **Dev3D Android APK** workflow and download the `Dev3D-AI-Android-APK` artifact after a successful run. The first Android build uses Bevy's NativeActivity backend for a self-contained APK package.
+
+
+The Android APK workflow now installs the required SDK packages directly in its setup step.
