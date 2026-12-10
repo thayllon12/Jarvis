@@ -174,7 +174,9 @@ fn camera_control(
             orbit.pitch = (orbit.pitch - ev.delta.y * 0.008).clamp(-1.48, 1.42);
         } else if panning {
             let right = Vec3::new(orbit.yaw.cos(), 0.0, -orbit.yaw.sin());
-            orbit.focus += (-right * ev.delta.x + Vec3::Y * ev.delta.y) * orbit.distance * 0.0015;
+            let pan_speed = orbit.distance * 0.0015;
+            let pan_delta = (-right * ev.delta.x + Vec3::Y * ev.delta.y) * pan_speed;
+            orbit.focus += pan_delta;
         }
     }
     for ev in wheel.read() {
