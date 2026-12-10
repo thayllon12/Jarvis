@@ -1,18 +1,32 @@
-# Dev Screen Recorder
+# Dev3D AI
 
-Aplicativo Android nativo para gravar a tela em MP4 usando a API MediaProjection.
+Editor 3D mobile-first para assets de jogos Roblox, com núcleo em Rust.
 
-## Recursos iniciais
-- Interface Android nativa em Jetpack Compose, com tema escuro.
-- Iniciar/parar gravação com consentimento do Android.
-- Serviço em primeiro plano para manter a captura ativa.
-- Gravação MP4 com áudio do microfone opcional.
-- Arquivos salvos em Movies/DevScreenRecorder.
-- Build de APK de debug pelo GitHub Actions.
+## Stack
+- Bevy 0.17.3: viewport 3D, câmera, objetos e interface.
+- Axum: backend HTTP em Rust.
+- Serde: serialização e validação de projetos JSON.
 
-## Compilar
-Abra o projeto no Android Studio ou execute `./gradlew assembleDebug`.
-O APK é gerado em `app/build/outputs/apk/debug/app-debug.apk`.
+## Implementado nesta base
+- Viewport 3D com iluminação e grade.
+- Câmera orbital, zoom e pan por mouse.
+- Cubo, esfera, cilindro, plano e cone.
+- Seleção aproximada por ray/sphere picking.
+- Transformação por teclado, duplicação e exclusão.
+- Salvar/abrir cena JSON com validação básica.
+- Backend com health e status do provedor.
 
-## Requisitos
-Android 10 (API 29) ou superior; a captura depende da autorização MediaProjection exibida pelo próprio Android.
+Pendente: edição de vértices/faces e extrusão, gizmos touch, undo/redo, inspector/materials, importação/exportação GLB/OBJ/FBX validada, adaptador real de geração IA e APK testado. Sem adaptador configurado, geração retorna HTTP 501; nada é simulado.
+
+## Executar
+```bash
+cargo run --bin dev3d-editor
+cargo run --bin dev3d-server
+cargo fmt --all -- --check
+cargo check --all-targets
+cargo test
+```
+
+Requisitos: Rust stable (1.88+ recomendado). Para Android: SDK/NDK, JDK, target Rust Android, linker e fluxo de empacotamento Bevy configurados. Veja docs/ANDROID.md. Este commit não contém APK testado.
+
+Segurança: chaves apenas no backend; IA deverá emitir operações estruturadas allowlisted, nunca código executável.
