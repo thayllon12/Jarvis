@@ -338,36 +338,138 @@ fn move_selected(
 struct ActionButton(Action);
 
 fn setup_ui(mut commands: Commands) {
+    let panel = Color::srgba(0.035, 0.047, 0.068, 0.96);
+    let panel_soft = Color::srgba(0.055, 0.071, 0.098, 0.94);
+    let accent = Color::srgb(0.28, 0.52, 0.98);
+    let muted = Color::srgb(0.58, 0.65, 0.77);
+    let white = Color::srgb(0.91, 0.94, 0.99);
+
     commands.spawn((
         Node {
-            position_type: PositionType::Absolute, left: Val::Px(14.0), top: Val::Px(14.0),
-            width: Val::Px(210.0), flex_direction: FlexDirection::Column,
-            row_gap: Val::Px(7.0), padding: UiRect::all(Val::Px(12.0)), ..default()
+            position_type: PositionType::Absolute,
+            left: Val::Px(0.0), right: Val::Px(0.0), top: Val::Px(0.0), bottom: Val::Px(0.0),
+            flex_direction: FlexDirection::Column,
+            padding: UiRect::all(Val::Px(10.0)),
+            row_gap: Val::Px(8.0),
+            ..default()
         },
-        BackgroundColor(Color::srgba(0.055, 0.07, 0.10, 0.94)),
-        BorderRadius::all(Val::Px(12.0)),
+        Pickable::IGNORE,
         children![
-            (Text::new("DEV3D  /  AI STUDIO"), TextFont { font_size: 17.0, ..default() }, TextColor(Color::srgb(0.55, 0.69, 1.0))),
-            (Text::new("CREATE OBJECT"), TextFont { font_size: 10.0, ..default() }, TextColor(Color::srgb(0.55, 0.62, 0.75))),
-            ui_button("＋  Cube", Action::Add(Primitive::Cube)),
-            ui_button("＋  Sphere", Action::Add(Primitive::Sphere)),
-            ui_button("＋  Cylinder", Action::Add(Primitive::Cylinder)),
-            ui_button("＋  Plane", Action::Add(Primitive::Plane)),
-            ui_button("＋  Cone", Action::Add(Primitive::Cone)),
-            ui_button("Duplicate  Ctrl+D", Action::Duplicate),
-            ui_button("Delete  Del", Action::Delete),
-            ui_button("Focus selection", Action::Focus),
-            ui_button("Save  Ctrl+S", Action::Save),
-            ui_button("Open  Ctrl+O", Action::Open),
-        ],
-    ));
-    commands.spawn((
-        Node { position_type: PositionType::Absolute, right: Val::Px(14.0), bottom: Val::Px(14.0),
-            padding: UiRect::axes(Val::Px(12.0), Val::Px(8.0)), ..default() },
-        BackgroundColor(Color::srgba(0.055, 0.07, 0.10, 0.88)),
-        BorderRadius::all(Val::Px(8.0)),
-        children![(Text::new("MMB/RMB: orbit · Shift+MMB: pan · Wheel: zoom · Arrows: move · +/-: scale"),
-            TextFont { font_size: 11.0, ..default() }, TextColor(Color::srgb(0.65, 0.71, 0.82)))],
+            (
+                Node {
+                    width: Val::Percent(100.0), height: Val::Px(52.0),
+                    padding: UiRect::axes(Val::Px(16.0), Val::Px(8.0)),
+                    align_items: AlignItems::Center, justify_content: JustifyContent::SpaceBetween,
+                    flex_direction: FlexDirection::Row,
+                    ..default()
+                },
+                BackgroundColor(panel),
+                BorderRadius::all(Val::Px(12.0)),
+                children![
+                    (
+                        Node { flex_direction: FlexDirection::Column, row_gap: Val::Px(1.0), ..default() },
+                        children![
+                            (Text::new("DEV3D AI"), TextFont { font_size: 18.0, ..default() }, TextColor(accent)),
+                            (Text::new("3D CREATION STUDIO"), TextFont { font_size: 8.0, ..default() }, TextColor(muted))
+                        ]
+                    ),
+                    (Text::new("SCENE  /  UNTITLED"), TextFont { font_size: 11.0, ..default() }, TextColor(white)),
+                    (Text::new("LOCAL PROJECT"), TextFont { font_size: 9.0, ..default() }, TextColor(muted))
+                ]
+            ),
+            (
+                Node {
+                    width: Val::Percent(100.0), flex_grow: 1.0,
+                    flex_direction: FlexDirection::Row, column_gap: Val::Px(8.0),
+                    ..default()
+                },
+                children![
+                    (
+                        Node {
+                            width: Val::Px(190.0), min_width: Val::Px(150.0),
+                            flex_direction: FlexDirection::Column, row_gap: Val::Px(7.0),
+                            padding: UiRect::all(Val::Px(11.0)),
+                            ..default()
+                        },
+                        BackgroundColor(panel),
+                        BorderRadius::all(Val::Px(12.0)),
+                        children![
+                            (Text::new("ADD OBJECT"), TextFont { font_size: 10.0, ..default() }, TextColor(muted)),
+                            ui_button("＋   Cube", Action::Add(Primitive::Cube)),
+                            ui_button("＋   Sphere", Action::Add(Primitive::Sphere)),
+                            ui_button("＋   Cylinder", Action::Add(Primitive::Cylinder)),
+                            ui_button("＋   Plane", Action::Add(Primitive::Plane)),
+                            ui_button("＋   Cone", Action::Add(Primitive::Cone)),
+                            (Text::new("OBJECT TOOLS"), TextFont { font_size: 10.0, ..default() }, TextColor(muted)),
+                            ui_button("Duplicate", Action::Duplicate),
+                            ui_button("Delete object", Action::Delete),
+                            ui_button("Focus selection", Action::Focus),
+                            (Text::new("PROJECT"), TextFont { font_size: 10.0, ..default() }, TextColor(muted)),
+                            ui_button("Save project", Action::Save),
+                            ui_button("Open project", Action::Open)
+                        ]
+                    ),
+                    (
+                        Node {
+                            flex_grow: 1.0, min_width: Val::Px(80.0),
+                            justify_content: JustifyContent::End,
+                            align_items: AlignItems::Start,
+                            padding: UiRect::all(Val::Px(8.0)),
+                            ..default()
+                        },
+                        children![
+                            (
+                                Node { padding: UiRect::axes(Val::Px(10.0), Val::Px(7.0)), ..default() },
+                                BackgroundColor(Color::srgba(0.025, 0.035, 0.052, 0.72)),
+                                BorderRadius::all(Val::Px(8.0)),
+                                children![
+                                    (Text::new("3D VIEWPORT"), TextFont { font_size: 9.0, ..default() }, TextColor(muted))
+                                ]
+                            )
+                        ]
+                    ),
+                    (
+                        Node {
+                            width: Val::Px(205.0), min_width: Val::Px(160.0),
+                            flex_direction: FlexDirection::Column, row_gap: Val::Px(8.0),
+                            padding: UiRect::all(Val::Px(11.0)),
+                            ..default()
+                        },
+                        BackgroundColor(panel),
+                        BorderRadius::all(Val::Px(12.0)),
+                        children![
+                            (Text::new("INSPECTOR"), TextFont { font_size: 11.0, ..default() }, TextColor(accent)),
+                            (Text::new("TRANSFORM"), TextFont { font_size: 9.0, ..default() }, TextColor(muted)),
+                            ui_button("Move X  ←", Action::MoveX(-0.1)),
+                            ui_button("Move X  →", Action::MoveX(0.1)),
+                            ui_button("Move Y  +", Action::MoveY(0.1)),
+                            ui_button("Move Y  −", Action::MoveY(-0.1)),
+                            ui_button("Move Z  −", Action::MoveZ(-0.1)),
+                            ui_button("Move Z  +", Action::MoveZ(0.1)),
+                            ui_button("Scale up", Action::Scale(1.1)),
+                            ui_button("Scale down", Action::Scale(0.9)),
+                            (Text::new("Select an object in the viewport to edit it."), TextFont { font_size: 9.0, ..default() }, TextColor(muted))
+                        ]
+                    )
+                ]
+            ),
+            (
+                Node {
+                    width: Val::Percent(100.0), min_height: Val::Px(34.0),
+                    padding: UiRect::axes(Val::Px(12.0), Val::Px(7.0)),
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::SpaceBetween,
+                    ..default()
+                },
+                BackgroundColor(panel_soft),
+                BorderRadius::all(Val::Px(9.0)),
+                children![
+                    (Text::new("STATUS: READY · DEV3D AI"), TextFont { font_size: 9.0, ..default() }, TextColor(accent)),
+                    (Text::new("ORBIT: MIDDLE/RIGHT   PAN: SHIFT + MIDDLE   ZOOM: SCROLL"), TextFont { font_size: 8.0, ..default() }, TextColor(muted))
+                ]
+            )
+        ]
     ));
 }
 
