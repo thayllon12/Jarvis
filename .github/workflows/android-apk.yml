@@ -63,7 +63,7 @@ jobs:
         run: cargo install cargo-apk --locked
 
       - name: Build Dev3D AI APK
-        run: cargo apk build --target aarch64-linux-android
+        run: cargo apk build --lib --target aarch64-linux-android
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
