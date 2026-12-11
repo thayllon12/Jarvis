@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#071b42"/><stop offset="1" stop-color="#020817"/></linearGradient>
+ <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#68f4ff"/><stop offset=".45" stop-color="#087cff"/><stop offset="1" stop-color="#0733a8"/></linearGradient>
+ <linearGradient id="cream" x2=".8" y2="1"><stop stop-color="#fff1d8"/><stop offset="1" stop-color="#edb99e"/></linearGradient>
+ <linearGradient id="orange" x2="0" y2="1"><stop stop-color="#fff0a8"/><stop offset="1" stop-color="#ff793e"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="100" fill="url(#bg)"/>
+<rect x="8" y="8" width="496" height="496" rx="92" fill="none" stroke="#168cff" stroke-width="7" filter="url(#glow)"/>
+<g fill="url(#orange)" stroke="#a84d36" stroke-width="3">
+ <path d="M180 135Q145 35 190 28Q230 30 222 140Z"/><path d="M225 130Q210 12 255 12Q300 16 267 145Z"/><path d="M275 140Q315 28 352 54Q380 85 300 170Z"/><path d="M150 175Q95 100 125 78Q165 63 190 160Z"/>
+</g>
+<path d="M115 190Q120 110 205 105L315 115Q405 130 405 220L390 310Q380 375 310 380L205 375Q120 365 110 285Z" fill="url(#cream)" stroke="#b87969" stroke-width="7"/>
+<rect x="145" y="165" width="225" height="130" rx="62" fill="#030817" stroke="#293d70" stroke-width="7"/>
+<g fill="none" stroke="#29caff" stroke-width="13" stroke-linecap="round" filter="url(#glow)"><path d="M190 225Q215 185 240 225"/><path d="M275 225Q300 185 325 225"/><path d="M235 255Q255 275 275 255"/></g>
+<g fill="url(#cream)" stroke="#b87969" stroke-width="5"><path d="M135 270Q75 255 75 310Q75 350 130 360L195 320Z"/><path d="M375 270Q435 255 435 310Q435 350 380 360L315 320Z"/><ellipse cx="155" cy="315" rx="33" ry="30"/><ellipse cx="355" cy="315" rx="33" ry="30"/></g>
+<path d="M160 360L110 410Q90 435 115 455Q140 475 165 450L245 400L335 455Q365 475 390 448Q410 425 380 400L320 360Z" fill="url(#blue)" stroke="#031a5b" stroke-width="10"/>
+<path d="M165 395L245 340Q265 325 285 340L385 400Q410 420 390 442Q370 462 345 445L270 400L185 455Q155 470 140 445Q125 420 165 395Z" fill="url(#blue)" stroke="#031a5b" stroke-width="10"/>
+<circle cx="270" cy="420" r="52" fill="#04143d" stroke="#168cff" stroke-width="9" filter="url(#glow)"/><circle cx="270" cy="420" r="30" fill="#7ff5ff"/>
+</svg>
