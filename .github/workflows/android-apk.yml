@@ -8,6 +8,7 @@ on:
       - "Cargo.lock"
       - "src/**"
       - "assets/**"
+      - "res/**"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
 
@@ -33,7 +34,19 @@ jobs:
           packages: ""
 
       - name: Install Android build packages
-        run: sdkmanager "platforms;android-30" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+        run: |
+          sdkmanager "platforms;android-30" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+
+      - name: Generate Android launcher icon
+        run: |
+          mkdir -p res/mipmap-mdpi res/mipmap-hdpi res/mipmap-xhdpi res/mipmap-xxhdpi res/mipmap-xxxhdpi
+          rsvg-convert -w 48 -h 48 assets/icon.svg -o res/mipmap-mdpi/ic_launcher.png
+          rsvg-convert -w 72 -h 72 assets/icon.svg -o res/mipmap-hdpi/ic_launcher.png
+          rsvg-convert -w 96 -h 96 assets/icon.svg -o res/mipmap-xhdpi/ic_launcher.png
+          rsvg-convert -w 144 -h 144 assets/icon.svg -o res/mipmap-xxhdpi/ic_launcher.png
+          rsvg-convert -w 192 -h 192 assets/icon.svg -o res/mipmap-xxxhdpi/ic_launcher.png
 
       - name: Install Rust Android target
         uses: dtolnay/rust-toolchain@stable
