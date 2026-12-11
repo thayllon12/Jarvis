@@ -353,7 +353,6 @@ fn setup_ui(mut commands: Commands) {
             row_gap: Val::Px(8.0),
             ..default()
         },
-        Pickable::IGNORE,
         children![
             (
                 Node {
