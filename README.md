@@ -1,6 +1,12 @@
 # Dev3D AI
 
-Editor 3D mobile-first para assets de jogos Roblox, com núcleo em Rust.
+<p align="center">
+  <img src="assets/dev3d-logo.svg" alt="Dev3D AI mascot logo" width="420">
+</p>
+
+**Editor 3D mobile-first para assets de jogos Roblox, com núcleo em Rust.**
+
+O mascote segura o símbolo azul de criação 3D e também é usado como ícone do aplicativo Android.
 
 ## Stack
 - Bevy 0.17.3: viewport 3D, câmera, objetos e interface.
@@ -29,14 +35,10 @@ cargo test
 
 Requisitos: Rust stable (1.88+ recomendado). Para Android: SDK/NDK, JDK, target Rust Android, linker e fluxo de empacotamento Bevy configurados. Veja docs/ANDROID.md. Este commit não contém APK testado.
 
-Segurança: chaves apenas no backend; IA deverá emitir operações estruturadas allowlisted, nunca código executável.
-
-
 ## Android APK
 
-The Android build is automated with GitHub Actions. Open the **Dev3D Android APK** workflow and download the `Dev3D-AI-Android-APK` artifact after a successful run. The first Android build uses Bevy's NativeActivity backend for a self-contained APK package.
+The Android build is automated with GitHub Actions. Open the **Dev3D Android APK** workflow and download the `Dev3D-AI-Android-APK` artifact after a successful run.
 
+## Segurança
 
-The Android APK workflow now installs the required SDK packages directly in its setup step.
-
-Android build workflow uses the current SDK setup action and installs the pinned NDK/toolchain packages.
+Chaves apenas no backend; IA deverá emitir operações estruturadas allowlisted, nunca código executável.
