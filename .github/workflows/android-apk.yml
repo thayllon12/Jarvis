@@ -33,7 +33,7 @@ jobs:
           packages: ""
 
       - name: Install Android build packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+        run: sdkmanager "platforms;android-30" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
 
       - name: Install Rust Android target
         uses: dtolnay/rust-toolchain@stable
