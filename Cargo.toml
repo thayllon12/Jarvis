@@ -92,3 +92,15 @@ assets = "assets"
 [package.metadata.android.application]
 label = "Dev3D AI"
 icon = "@mipmap/ic_launcher"
+
+[profile.dev]
+debug = 0
+strip = "debuginfo"
+incremental = false
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
